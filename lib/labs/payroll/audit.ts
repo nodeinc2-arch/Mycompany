@@ -12,50 +12,13 @@
 // docs/d1-setup.md) — fine for the scaffold.
 
 import { d1 } from "./db"
-
-/** Closed taxonomy of auditable actions. Extend deliberately. */
-export type AuditAction =
-  | "auth.signin"
-  | "auth.signout"
-  | "run.calculated"
-  | "run.approved"
-  | "payment.released"
-  | "bank.connected"
-  | "bank.disconnected"
-  | "rates.viewed"
-  | "rates.verified"
-  | "report.exported"
-
-export type AuditSeverity = "info" | "notice" | "critical"
-
-/** Default severity per action — money/credential events are louder. */
-const SEVERITY: Record<AuditAction, AuditSeverity> = {
-  "auth.signin": "info",
-  "auth.signout": "info",
-  "run.calculated": "info",
-  "run.approved": "notice",
-  "payment.released": "critical",
-  "bank.connected": "critical",
-  "bank.disconnected": "critical",
-  "rates.viewed": "info",
-  "rates.verified": "notice",
-  "report.exported": "notice",
-}
-
-export type AuditEvent = {
-  id: string
-  /** ISO timestamp. */
-  ts: string
-  tenantId: string
-  /** Who performed it (email / name). */
-  actor: string
-  action: AuditAction
-  /** What it acted on, e.g. a run id or bank name. */
-  target?: string
-  /** Free-form extra context. */
-  details?: string
-  severity: AuditSeverity
-}
+// Pure types, severities and the label map live in a DB-free module so client
+// components (e.g. the audit page) can import them without pulling the durable
+// store — and the postgres driver — into the browser bundle. Re-exported here so
+// existing server callers of audit.ts are unaffected.
+import { SEVERITY, type AuditAction, type AuditSeverity, type AuditEvent } from "./audit-types"
+export { auditActionLabel, SEVERITY } from "./audit-types"
+export type { AuditAction, AuditSeverity, AuditEvent } from "./audit-types"
 
 export type AuditInput = {
   tenantId: string
@@ -154,17 +117,4 @@ export async function listAudit(tenantId: string): Promise<AuditEvent[]> {
 /** True when the log is durably stored (D1 bound). */
 export function isAuditDurable(): boolean {
   return d1() !== null
-}
-
-export const auditActionLabel: Record<AuditAction, string> = {
-  "auth.signin": "Signed in",
-  "auth.signout": "Signed out",
-  "run.calculated": "Pay run calculated",
-  "run.approved": "Pay run approved",
-  "payment.released": "Payment released",
-  "bank.connected": "Bank connected",
-  "bank.disconnected": "Bank disconnected",
-  "rates.viewed": "Tax rates viewed",
-  "rates.verified": "Tax rates verified",
-  "report.exported": "Report exported",
 }

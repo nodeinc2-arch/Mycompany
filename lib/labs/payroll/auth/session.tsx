@@ -10,7 +10,9 @@
 // password) — a real IdP replaces the POST body, not this contract.
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
-import { demoTenants, type Tenant } from "./tenant"
+// DB-free import so this client provider doesn't drag the durable store into the
+// browser bundle (see tenant-data.ts).
+import { demoTenants, type Tenant } from "./tenant-data"
 
 type SessionValue = {
   tenant: Tenant | null

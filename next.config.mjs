@@ -3,6 +3,13 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // `postgres` (the Canada/Supabase durable-store driver) pulls in Node builtins
+  // (tls/net/diagnostics_channel/…). Keep it external and server-only so it's
+  // never bundled. The durable store is also isolated behind db.ts, and the pure
+  // types/data used by client components live in DB-free modules
+  // (auth/tenant-data, audit-types, compliance/verify-core), so `postgres` never
+  // enters a client bundle.
+  serverExternalPackages: ["postgres"],
   async headers() {
     return [
       {

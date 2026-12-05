@@ -10,7 +10,7 @@
 
 import { useCallback } from "react"
 import { useSession } from "./auth/session"
-import type { AuditAction } from "./audit"
+import type { AuditAction } from "./audit-types"
 
 export function useAudit() {
   const { tenant } = useSession()

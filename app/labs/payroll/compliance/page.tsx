@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ShieldCheck, CheckCircle2, AlertTriangle, ExternalLink } from "lucide-react"
+// DB-free import so this client page doesn't pull the durable store (and the
+// postgres driver) into the browser bundle (see verify-core.ts).
 import {
   allComponents,
   componentLabel,
@@ -11,7 +13,7 @@ import {
   allMatch,
   type VerifyComponent,
   type VerificationRecord,
-} from "@/lib/labs/payroll/compliance/verify"
+} from "@/lib/labs/payroll/compliance/verify-core"
 import { useSession } from "@/lib/labs/payroll/auth/session"
 
 export default function ComplianceVerifyPage() {

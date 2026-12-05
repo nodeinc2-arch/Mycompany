@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { ScrollText, Download, RefreshCw, LogIn, ArrowRight } from "lucide-react"
 import { useSession } from "@/lib/labs/payroll/auth/session"
-import { auditActionLabel, type AuditEvent } from "@/lib/labs/payroll/audit"
+// Import from the DB-free types module so this client page doesn't pull the
+// durable store (and the postgres driver) into the browser bundle.
+import { auditActionLabel, type AuditEvent } from "@/lib/labs/payroll/audit-types"
 
 const fmtTs = (iso: string) =>
   new Date(iso).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })

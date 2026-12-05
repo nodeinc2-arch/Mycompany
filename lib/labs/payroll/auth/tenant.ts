@@ -18,31 +18,12 @@
 // not the rest of the app.
 
 import { d1 } from "../db"
+// The Tenant type + demo seed live in a DB-free module so client code can import
+// them without pulling the durable store (and the postgres driver) into the
+// browser bundle. Re-exported here so existing server importers are unaffected.
+import { demoTenants, type Tenant } from "./tenant-data"
 
-export type Tenant = {
-  /** Stable tenant id — the key everything scopes to. */
-  id: string
-  companyName: string
-  /** Billing/owner identity — entitlement is keyed on this email today. */
-  ownerEmail: string
-  province: string
-  /** Headcount, for display. */
-  employeeCount: number
-  /**
-   * Whether the owner email has been verified. Optional and treated as
-   * verified when absent, so demo tenants and all existing code are unaffected.
-   * Self-serve signups set this to false ONLY when email sending is configured
-   * (RESEND_API_KEY present); otherwise there's nothing to verify against and
-   * they're created verified. See auth/email-verification.ts.
-   */
-  emailVerified?: boolean
-}
-
-export const demoTenants: Tenant[] = [
-  { id: "tnt_democorp", companyName: "DemoCorp Inc.", ownerEmail: "owner@democorp.ca", province: "ON", employeeCount: 5 },
-  { id: "tnt_maple", companyName: "Maple Labs Ltd.", ownerEmail: "founder@maplelabs.ca", province: "BC", employeeCount: 12 },
-  { id: "tnt_nord", companyName: "Nord Studio", ownerEmail: "admin@nordstudio.ca", province: "QC", employeeCount: 8 },
-]
+export { demoTenants, type Tenant }
 
 // Process-level fallback (NOT durable) — used only when D1 isn't bound. Seeded
 // with the demo tenants so dev/tests have data without a database.
