@@ -2,19 +2,37 @@
 
 import React from "react"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Mail, Phone, MapPin, Send, ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { ProtectedEmail } from "@/components/protected-email"
 
-export default function ContactPage() {
+// The service <select> options — kept in sync with the service ids used on
+// /get-started so a "?service=<id>" deep link from there prefills this form.
+const SERVICE_OPTIONS = [
+  { value: "web-development", label: "Web Development (React & Node.js)" },
+  { value: "micro-ai", label: "Micro AI Agents (OLLAMA-based)" },
+  { value: "finance-payroll", label: "Finance & Payroll Consulting" },
+  { value: "multiple", label: "Multiple Services" },
+] as const
+
+const isValidService = (s: string | null): s is string =>
+  !!s && SERVICE_OPTIONS.some((o) => o.value === s)
+
+function ContactForm() {
+  // Prefill the service from a "?service=<id>" deep link (e.g. from /get-started),
+  // ignoring anything that isn't a known option.
+  const searchParams = useSearchParams()
+  const initialService = isValidService(searchParams.get("service")) ? searchParams.get("service")! : ""
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     company: "",
-    service: "",
+    service: initialService,
     message: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -170,10 +188,11 @@ export default function ContactPage() {
                       className="w-full px-4 py-3 bg-secondary border border-border/50 rounded-lg text-foreground focus:outline-none focus:border-accent transition-colors"
                     >
                       <option value="">Select a service</option>
-                      <option value="web-development">Web Development (React & Node.js)</option>
-                      <option value="micro-ai">Micro AI Agents (OLLAMA-based)</option>
-                      <option value="finance-payroll">Finance & Payroll Consulting</option>
-                      <option value="multiple">Multiple Services</option>
+                      {SERVICE_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -214,5 +233,14 @@ export default function ContactPage() {
       </section>
       <Footer />
     </main>
+  )
+}
+
+export default function ContactPage() {
+  // useSearchParams() requires a Suspense boundary during prerender.
+  return (
+    <Suspense fallback={null}>
+      <ContactForm />
+    </Suspense>
   )
 }

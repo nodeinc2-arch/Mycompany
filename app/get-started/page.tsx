@@ -146,7 +146,7 @@ export default function GetStartedPage() {
                   </div>
 
                   <Link
-                    href="/contact"
+                    href={`/contact?service=${selectedServiceData.id}`}
                     className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-foreground rounded-full font-medium hover:bg-accent/90 transition-colors"
                   >
                     Start Your Project
