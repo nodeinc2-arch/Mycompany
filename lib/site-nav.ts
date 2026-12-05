@@ -67,6 +67,16 @@ export function footerGroups(language: Language): NavGroup[] {
       ],
     },
     {
+      // Payroll SEO landing hubs — province, use-case and comparison pages live
+      // under these three routes (each is registry-driven).
+      heading: "Payroll",
+      links: [
+        { href: "/payroll", label: "Payroll by province" },
+        { href: "/payroll-for", label: "Payroll for your team" },
+        { href: "/compare", label: "Compare providers" },
+      ],
+    },
+    {
       heading: f.innovation,
       links: [{ href: "https://www.buildingsync.app", label: f.buildingSync }],
     },

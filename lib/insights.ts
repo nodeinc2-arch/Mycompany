@@ -71,4 +71,28 @@ export const INSIGHT_POSTS: InsightPost[] = [
       "An interactive timeline of AI's journey from the discriminative era into the generative era powering today's tools.",
     internal: false,
   },
+  {
+    href: "/insights/cra-payroll-remittance",
+    tag: "Canadian Payroll",
+    title: "CRA payroll remittances & the PD7A, explained",
+    excerpt:
+      "What you actually owe the CRA each period — CPP, CPP2, EI and income tax — how the PD7A works, remitter types, and the deadlines that trigger penalties.",
+    internal: true,
+  },
+  {
+    href: "/insights/t4-and-roe",
+    tag: "Canadian Payroll",
+    title: "T4s and the Record of Employment (ROE), demystified",
+    excerpt:
+      "The two year-end and off-boarding documents every Canadian employer must get right — what goes on a T4, when an ROE is due, and the common mistakes.",
+    internal: true,
+  },
+  {
+    href: "/insights/cpp-ei-2026",
+    tag: "Canadian Payroll",
+    title: "CPP, CPP2 and EI in 2026: what employers deduct",
+    excerpt:
+      "A plain-language guide to the federal payroll deductions — CPP, the second CPP tier (CPP2), and EI — how the ceilings and rates work, and why they must be verified against the CRA.",
+    internal: true,
+  },
 ]

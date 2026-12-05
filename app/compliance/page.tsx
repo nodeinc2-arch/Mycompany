@@ -1,6 +1,6 @@
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { ArrowLeft, ArrowRight, ShieldCheck, Calculator, Banknote, Brain, Lock, FileText } from "lucide-react"
+import { ArrowLeft, ArrowRight, ShieldCheck, Calculator, Banknote, Brain, Lock, FileText, Globe } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
@@ -92,6 +92,18 @@ const areas: {
       "Transparency: AI assists, human decides — in place",
       "Bias / fairness review on pay-related features — planned",
       "Tracking Canada's AIDA as it develops",
+    ],
+  },
+  {
+    icon: Globe,
+    title: "Data residency",
+    stage: "in-progress",
+    body: "The AI audit runs on your own infrastructure, so sensitive payroll data stays with you. The durable store (tenants, audit log, pay runs) is being moved to a Canadian region so all stored data physically lives in Canada.",
+    points: [
+      "AI auditing runs locally / on-prem — sensitive data stays with you — in place",
+      "Durable store currently in a US region; Canadian migration (Supabase ca-central-1, Montreal) built — in progress",
+      "Database-level tenant isolation (Postgres Row-Level Security) — built, rolling out with the move",
+      "Dedicated per-customer database / cloud silo — available as a premium option",
     ],
   },
   {

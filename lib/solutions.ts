@@ -49,7 +49,7 @@ export const SOLUTIONS: Solution[] = [
     summary:
       "A locally AI-integrated payroll platform that connects payroll providers and adds an intelligent auditing layer — your data never leaves your environment.",
     overview:
-      "Node2 Payroll connects and reconciles multiple payroll providers under one roof, then runs an AI auditing layer that catches anomalies, verifies tax rates against source-of-truth rules, and keeps an append-only record of every sensitive action. The AI runs on your own infrastructure, so payroll and financial data stay private and Canadian-compliant.",
+      "Node2 Payroll connects and reconciles multiple payroll providers under one roof, then runs an AI auditing layer that catches anomalies, verifies tax rates against source-of-truth rules, and keeps an append-only record of every sensitive action. The AI runs on your own infrastructure, so payroll and financial data stay private — built in Canada, with data residency moving to a Canadian region (see /compliance).",
     features: [
       { title: "Connect providers", description: "Reconcile multiple payroll systems in one place with a guided CSV mapper and integrations." },
       { title: "AI auditing layer", description: "Anomaly detection and accuracy checks across every pay run, with a tracked sign-off trail." },

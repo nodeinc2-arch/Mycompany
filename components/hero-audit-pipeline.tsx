@@ -6,15 +6,15 @@
  * Tells the Node2 Payroll story in one calm, self-resolving animation:
  *   sources (QuickBooks, ADP, bank)  →  private Node2 AI audit core  →  verified
  *
- * Data packets stream from the sources into the AI core (which glows as it
- * "thinks"), then payroll line items resolve one-by-one to ✓, with a single
- * line catching a ⚠ flag — so it reads as a real audit, not a rubber stamp.
- * A small badge on the core notes the AI runs on-prem or in the cloud
- * (on-prem recommended).
+ * Data packets stream from the sources into the AI core (which glows and runs a
+ * scan-line as it "thinks"), then payroll line items resolve one-by-one to ✓,
+ * with a single line catching a ⚠ flag that shows WHY (expected vs found) — so it
+ * reads as a real audit catch, not a rubber stamp. A badge on the core notes the
+ * AI runs on-prem or in the cloud (on-prem recommended).
  *
- * It resolves ONCE and settles on the finished "verified" state — no looping.
- * Pure SVG + CSS, no JS animation loop. Under `prefers-reduced-motion` all
- * motion is removed and the final, resolved state is shown immediately.
+ * It resolves ONCE and settles on the finished state — no looping. Pure SVG +
+ * CSS, no JS animation loop. Under `prefers-reduced-motion` all motion is removed
+ * and the final, resolved state is shown immediately.
  */
 
 const sources = [
@@ -23,11 +23,13 @@ const sources = [
   { label: "Bank", y: 230 },
 ] as const
 
-// Payroll line items that resolve on the right. One is flagged (the audit "find").
+// Payroll line items that resolve on the right. One is flagged (the audit "find"):
+// Tax was reconciled against the CRA ruleset and came back off by a cent-level
+// amount — `note` makes the catch legible rather than arbitrary.
 const lines = [
   { label: "CPP", amount: "$142.00", status: "ok", delay: 2.0 },
   { label: "EI", amount: "$58.20", status: "ok", delay: 2.4 },
-  { label: "Tax", amount: "$410.50", status: "flag", delay: 2.8 },
+  { label: "Tax", amount: "$410.50", status: "flag", note: "expected $402.10", delay: 2.8 },
   { label: "Net pay", amount: "$2,788.30", status: "ok", delay: 3.2 },
 ] as const
 
@@ -43,6 +45,10 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
             <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.55" />
             <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
           </radialGradient>
+          {/* Clip so the scan-line stays inside the core box. */}
+          <clipPath id="ap-core-clip">
+            <rect x={CORE_X - 34} y={CORE_Y - 30} width="68" height="60" rx="14" />
+          </clipPath>
         </defs>
 
         {/* ---- Feed lines: sources → core ---- */}
@@ -89,6 +95,10 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
         <g className="ap-core">
           <circle cx={CORE_X} cy={CORE_Y} r="54" fill="url(#ap-core-glow)" className="ap-core-glow" />
           <rect x={CORE_X - 34} y={CORE_Y - 30} width="68" height="60" rx="14" fill="var(--accent)" fillOpacity="0.12" stroke="var(--accent)" strokeOpacity="0.5" className="ap-core-box" />
+          {/* Scan-line that sweeps the core once while "auditing". */}
+          <g clipPath="url(#ap-core-clip)">
+            <rect x={CORE_X - 34} y={CORE_Y - 30} width="68" height="10" fill="var(--accent)" fillOpacity="0.28" className="ap-scan" />
+          </g>
           <text x={CORE_X} y={CORE_Y - 6} textAnchor="middle" fontSize="11" fill="var(--accent)" fontWeight="600">
             Node2
           </text>
@@ -103,11 +113,12 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
           </g>
         </g>
 
-        {/* Privacy badge: runs privately, on-prem or cloud (on-prem recommended) */}
+        {/* Privacy + residency badge: runs privately, in Canada, on-prem or cloud. */}
         <g className="ap-badge">
-          <rect x={CORE_X - 86} y={CORE_Y + 44} width="172" height="20" rx="10" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.15" />
-          <text x={CORE_X} y={CORE_Y + 57.5} textAnchor="middle" fontSize="8.5" fill="currentColor" fillOpacity="0.6" fontWeight="500">
-            Private AI · on-prem ◆ or cloud
+          <rect x={CORE_X - 92} y={CORE_Y + 44} width="184" height="20" rx="10" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.15" />
+          <circle cx={CORE_X - 78} cy={CORE_Y + 54} r="3" fill="var(--accent)" fillOpacity="0.7" />
+          <text x={CORE_X + 4} y={CORE_Y + 57.5} textAnchor="middle" fontSize="8.5" fill="currentColor" fillOpacity="0.62" fontWeight="500">
+            Private AI · Canada · on-prem ◆ or cloud
           </text>
         </g>
 
@@ -133,13 +144,29 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
           const flagged = l.status === "flag"
           return (
             <g key={`line-${i}`} className="ap-result" style={{ animationDelay: `${l.delay}s` }}>
-              <rect x="306" y={y - 17} width="126" height="34" rx="9" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.14" />
+              <rect
+                x="306"
+                y={y - 17}
+                width="126"
+                height="34"
+                rx="9"
+                fill={flagged ? "#f59e0b" : "currentColor"}
+                fillOpacity={flagged ? 0.06 : 0.05}
+                stroke={flagged ? "#f59e0b" : "currentColor"}
+                strokeOpacity={flagged ? 0.35 : 0.14}
+              />
               <text x="318" y={y - 1} fontSize="10.5" fill="currentColor" fillOpacity="0.85" fontWeight="500">
                 {l.label}
               </text>
+              {/* Resolved value; for the flagged line, show the reconciliation. */}
               <text x="318" y={y + 12} fontSize="9.5" fill="currentColor" fillOpacity="0.5">
                 {l.amount}
               </text>
+              {flagged && l.note && (
+                <text x="372" y={y + 12} fontSize="8" fill="#f59e0b" fillOpacity="0.9" fontWeight="500">
+                  {l.note}
+                </text>
+              )}
               {/* status mark */}
               {flagged ? (
                 <g>
@@ -158,10 +185,16 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
           )
         })}
 
-        {/* ---- Footer verdict ---- */}
+        {/* ---- Footer verdict: a proper status chip ---- */}
         <g className="ap-verdict" style={{ animationDelay: "3.7s" }}>
-          <text x="306" y="300" fontSize="10" fill="currentColor" fillOpacity="0.6" fontWeight="500">
-            3 verified · 1 flagged
+          <rect x="306" y="289" width="126" height="18" rx="9" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.12" />
+          <circle cx="318" cy="298" r="3" fill="var(--accent)" />
+          <text x="328" y="301.5" fontSize="9" fill="currentColor" fillOpacity="0.65" fontWeight="500">
+            3 verified
+          </text>
+          <circle cx="385" cy="298" r="3" fill="#f59e0b" />
+          <text x="394" y="301.5" fontSize="9" fill="currentColor" fillOpacity="0.65" fontWeight="500">
+            1 flagged
           </text>
         </g>
       </svg>
@@ -202,6 +235,13 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
           transform-box: fill-box;
           transform-origin: center;
           animation: ap-core-pulse 1.3s ease-in-out 0.9s 2;
+        }
+        /* Scan-line sweeps top→bottom of the core twice while auditing, then hides. */
+        .ap-scan {
+          opacity: 0;
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: ap-sweep 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1s 2 forwards;
         }
         .ap-core-ticks {
           opacity: 0;
@@ -267,6 +307,22 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
             stroke-opacity: 0.9;
           }
         }
+        @keyframes ap-sweep {
+          0% {
+            opacity: 0;
+            transform: translateY(-14px);
+          }
+          15% {
+            opacity: 1;
+          }
+          85% {
+            opacity: 1;
+          }
+          100% {
+            opacity: 0;
+            transform: translateY(50px);
+          }
+        }
         @keyframes ap-ticks {
           0% {
             opacity: 0.3;
@@ -295,7 +351,8 @@ export function HeroAuditPipeline({ className = "" }: { className?: string }) {
             transform: none;
             stroke-dashoffset: 0;
           }
-          .ap-packet {
+          .ap-packet,
+          .ap-scan {
             display: none;
           }
           .ap-feed {
